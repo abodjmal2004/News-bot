@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" alt="News-bot" width="100%"></p>
+
 # 📡 News Bot - Automated Telegram News Publisher
 
 [![PyPI version](https://img.shields.io/pypi/v/newsbot-tg.svg)](https://pypi.org/project/newsbot-tg/)
