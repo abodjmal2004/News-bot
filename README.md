@@ -71,6 +71,7 @@ Useful CLI options:
 ```bash
 newsbot --help          # show every option
 newsbot --version       # print the installed version
+newsbot --dry-run       # fetch once; print MD5 and headline, deduplicated within this response
 newsbot --token ... --admin-id 123456789 --db-path /var/lib/newsbot/news.db
 newsbot --log-level DEBUG --log-file ""
 ```

@@ -214,7 +214,7 @@ class RobustNewsBot:
                         continue
                 raise e
 
-    def get_news_from_api(self) -> list[str]:
+    def get_news_from_api(self, *, dry_run: bool = False) -> list[str]:
         """جلب الأخبار من API مع معالجة محسنة للأخطاء"""
         try:
             # نقطة النهاية الصحيحة لأخبار الجزيرة المباشر
@@ -268,6 +268,9 @@ class RobustNewsBot:
                 # فحص إذا كان الخبر جديد (تجاهل المكرر داخل نفس الاستجابة)
                 for news_hash, news_text in select_new_headlines(headlines, self.published_news):
                     news_list.append(news_text)
+                    if dry_run:
+                        print(f"{news_hash}  {news_text}")
+                        continue
                     self.published_news.add(news_hash)
 
                     # حفظ في قاعدة البيانات
@@ -288,6 +291,9 @@ class RobustNewsBot:
         except Exception as e:
             error_msg = f"خطأ في جلب الأخبار: {str(e)}"
             logger.error(error_msg)
+
+            if dry_run:
+                return []
 
             # إرسال الخطأ للمشرف
             asyncio.create_task(
@@ -871,6 +877,7 @@ def build_parser() -> argparse.ArgumentParser:
             "ADMIN_USER_ID, DB_PATH) or from a .env file in the working directory."
         ),
     )
+    parser.add_argument("--dry-run", action="store_true", help="Print unique feed headlines and hashes, then exit")
     parser.add_argument("--token", help="Telegram bot token (overrides BOT_TOKEN)")
     parser.add_argument(
         "--admin-id",
@@ -913,6 +920,10 @@ def run(argv: Sequence[str] | None = None) -> int:
     """
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.dry_run:
+        RobustNewsBot().get_news_from_api(dry_run=True)
+        return 0
 
     setup_logging(args.log_level, args.log_file or None)
 
