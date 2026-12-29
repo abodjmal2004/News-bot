@@ -58,7 +58,7 @@ def test_version_flag(capsys):
     with pytest.raises(SystemExit) as excinfo:
         newsbot.run(["--version"])
     assert excinfo.value.code == 0
-    assert "1.0.0" in capsys.readouterr().out
+    assert newsbot.__version__ in capsys.readouterr().out
 
 
 def test_missing_token_fails_with_usage_error(capsys):
