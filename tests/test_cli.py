@@ -18,6 +18,26 @@ def isolated_cwd(tmp_path, monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
+def test_dry_run_prints_unique_headlines_without_publishing(tmp_path, monkeypatch, capsys):
+    from newsbot.utils import hash_news
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("dry run must not access storage or start Telegram")
+
+    class Feed:
+        status_code = 200
+
+        def json(self):
+            return {"data": {"tvBreakingNews": [{"text": "First"}, {"text": "First"}, {"text": "Second"}]}}
+
+    monkeypatch.setattr(app.requests, "post", lambda *args, **kwargs: Feed())
+    monkeypatch.setattr(app.sqlite3, "connect", unexpected)
+    monkeypatch.setattr(app, "main", unexpected)
+    assert newsbot.run(["--dry-run"]) == 0
+    assert capsys.readouterr().out.splitlines() == [f"{hash_news(t)}  {t}" for t in ("First", "Second")]
+    assert not list(tmp_path.iterdir())
+
+
 def test_package_exposes_version_and_run():
     assert newsbot.__version__ == "1.0.0"
     assert callable(newsbot.run)
