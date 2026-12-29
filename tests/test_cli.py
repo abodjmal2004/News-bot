@@ -39,7 +39,7 @@ def test_dry_run_prints_unique_headlines_without_publishing(tmp_path, monkeypatc
 
 
 def test_package_exposes_version_and_run():
-    assert newsbot.__version__ == "1.0.0"
+    assert newsbot.__version__ == "1.1.0"
     assert callable(newsbot.run)
     assert app.__version__ == newsbot.__version__
 
